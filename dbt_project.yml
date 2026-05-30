@@ -1,0 +1,60 @@
+# ============================================================================
+# dbt_project.yml  -  the control centre of the whole project
+# ----------------------------------------------------------------------------
+# Every dbt project needs exactly one of these. It tells dbt where things live
+# and sets DEFAULT behaviours (materialisations, schemas) per folder. Anything
+# here can be overridden inside an individual model with a config() block.
+# ============================================================================
+
+name: 'supply_analytics'
+version: '1.0.0'
+
+# 'profile' must match a key in your ~/.dbt/profiles.yml (see profiles.yml.example).
+# It is how dbt knows which Snowflake account/credentials to connect with.
+profile: 'supply_analytics'
+
+# Standard folder locations. These are the defaults but we list them for clarity.
+model-paths:    ["models"]
+seed-paths:     ["seeds"]
+test-paths:     ["tests"]
+macro-paths:    ["macros"]
+snapshot-paths: ["snapshots"]
+analysis-paths: ["analyses"]
+
+target-path:  "target"        # compiled SQL + artefacts land here (git-ignored)
+clean-targets:                # 'dbt clean' deletes these
+  - "target"
+  - "dbt_packages"
+
+# ----------------------------------------------------------------------------
+# MODEL DEFAULTS
+# ----------------------------------------------------------------------------
+# We follow the dbt-recommended layering:
+#   staging      -> 1:1 with sources, light cleaning  -> materialised as VIEWS (cheap)
+#   intermediate -> business logic / joins            -> VIEWS (easy to debug)
+#   marts        -> the things people actually query  -> TABLES (fast for BI)
+#
+# '+schema' sets the Snowflake schema. Combined with our custom
+# generate_schema_name macro (macros/generate_schema_name.sql) this produces
+# clean schema names like ANALYTICS.STAGING / ANALYTICS.MARTS instead of the
+# default DBT_DEV_STAGING. That keeps the Power BI connection predictable.
+# ----------------------------------------------------------------------------
+models:
+  supply_analytics:
+    staging:
+      +materialized: view
+      +schema: staging
+    intermediate:
+      +materialized: view
+      +schema: intermediate
+    marts:
+      +materialized: table
+      +schema: marts
+
+seeds:
+  supply_analytics:
+    +schema: seeds
+
+snapshots:
+  supply_analytics:
+    +target_schema: snapshots

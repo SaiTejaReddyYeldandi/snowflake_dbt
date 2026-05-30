@@ -1,0 +1,52 @@
+version: 2
+
+models:
+  - name: dim_customers
+    description: "Customer dimension with nation and region attached."
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+
+  - name: dim_parts
+    description: "Product dimension."
+    columns:
+      - name: part_id
+        data_tests: [unique, not_null]
+
+  - name: dim_suppliers
+    description: "Supplier dimension with geography."
+    columns:
+      - name: supplier_id
+        data_tests: [unique, not_null]
+
+  - name: dim_dates
+    description: "Generated date dimension covering 1992-1998."
+    columns:
+      - name: date_day
+        data_tests: [unique, not_null]
+
+  - name: fct_line_items
+    description: "Grain fact: one row per order line, fully enriched. Incremental."
+    columns:
+      - name: line_item_id
+        data_tests: [unique, not_null]
+      - name: customer_id
+        data_tests:
+          - relationships:
+              to: ref('dim_customers')
+              field: customer_id
+      - name: part_id
+        data_tests:
+          - relationships:
+              to: ref('dim_parts')
+              field: part_id
+      - name: net_revenue
+        data_tests: [not_null]
+
+  - name: fct_orders
+    description: "Order-grain fact, aggregated from fct_line_items. Incremental."
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: order_net_revenue
+        data_tests: [not_null]

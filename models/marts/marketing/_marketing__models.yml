@@ -1,0 +1,12 @@
+version: 2
+
+models:
+  - name: customer_segmentation
+    description: "RFM scoring and segment assignment, one row per active customer."
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+      - name: customer_segment
+        data_tests:
+          - accepted_values:
+              values: ['Champions', 'Loyal', 'New / Promising', 'At Risk', 'Needs Attention']

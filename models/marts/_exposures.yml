@@ -1,0 +1,21 @@
+version: 2
+
+# Exposures declare downstream uses of your data (dashboards, apps). They show
+# up in `dbt docs` lineage so you can answer "what breaks if I change this
+# model?" - directly relevant to the job's data governance requirement.
+exposures:
+  - name: executive_sales_dashboard
+    label: "Executive Sales & Supply Dashboard"
+    type: dashboard
+    maturity: high
+    url: https://app.powerbi.com/   # replace with your published report URL
+    description: >
+      Power BI report for leadership: revenue trend, regional target attainment
+      and customer segmentation. Built directly on the finance and marketing marts.
+    depends_on:
+      - ref('fct_daily_revenue')
+      - ref('agg_revenue_by_region')
+      - ref('customer_segmentation')
+    owner:
+      name: Virat
+      email: you@example.com

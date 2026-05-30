@@ -1,0 +1,19 @@
+version: 2
+
+seeds:
+  - name: region_targets
+    description: >
+      Illustrative annual net-revenue targets per region, used by the finance
+      mart to compute target attainment. In a real project this would be loaded
+      from a finance-owned source; modelling it as a seed shows the workflow for
+      small, business-maintained reference data that belongs in version control.
+    columns:
+      - name: region_name
+        description: Region name, matches dim/region naming in the warehouse.
+        data_tests:
+          - not_null
+          - unique
+      - name: sales_target_usd
+        description: Annual net revenue target in USD.
+        data_tests:
+          - not_null

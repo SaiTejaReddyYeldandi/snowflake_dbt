@@ -1,0 +1,38 @@
+# ============================================================================
+# profiles.yml  -  connection credentials. This file is the ONE piece of dbt
+# config that lives OUTSIDE the repo, in ~/.dbt/profiles.yml, so secrets never
+# get committed. Copy this content there and adjust.
+#
+#   mkdir -p ~/.dbt && cp profiles.yml.example ~/.dbt/profiles.yml
+#
+# The top-level key 'supply_analytics' MUST match the 'profile:' in
+# dbt_project.yml. We read secrets from environment variables (see .env.example)
+# so nothing sensitive is hard-coded.
+# ============================================================================
+supply_analytics:
+  target: dev                      # default environment when you run `dbt`
+  outputs:
+    dev:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
+      role: transformer            # created by setup/snowflake_setup.sql
+      warehouse: transforming      # created by setup/snowflake_setup.sql
+      database: analytics          # created by setup/snowflake_setup.sql
+      schema: dbt_dev              # your personal "dev" landing schema
+      threads: 4                   # how many models dbt builds in parallel
+      client_session_keep_alive: false
+
+    # A 'prod' target you would point CI / scheduled runs at. Same account,
+    # different landing schema so dev work never clobbers production tables.
+    prod:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
+      role: transformer
+      warehouse: transforming
+      database: analytics
+      schema: prod
+      threads: 8

@@ -1,0 +1,94 @@
+version: 2
+
+# This file documents the staging models AND attaches data-quality tests.
+# `dbt test` turns every entry below into a SQL query that must return zero
+# rows. This is the project's first line of defence on data quality, which maps
+# directly to the job's "data quality, validation and cleansing" requirement.
+
+models:
+  - name: stg_tpch__customers
+    description: "One row per customer, cleaned and renamed from the TPC-H source."
+    columns:
+      - name: customer_id
+        description: Primary key.
+        data_tests: [unique, not_null]
+      - name: nation_id
+        description: FK to stg_tpch__nations.
+        data_tests:
+          - relationships:
+              to: ref('stg_tpch__nations')
+              field: nation_id
+      - name: market_segment
+        data_tests:
+          - accepted_values:
+              values: ['AUTOMOBILE', 'BUILDING', 'FURNITURE', 'HOUSEHOLD', 'MACHINERY']
+
+  - name: stg_tpch__orders
+    description: "One row per order."
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: customer_id
+        data_tests:
+          - relationships:
+              to: ref('stg_tpch__customers')
+              field: customer_id
+      - name: order_status
+        data_tests:
+          - accepted_values:
+              values: ['O', 'F', 'P']   # Open, Fulfilled, Partial
+      - name: order_date
+        data_tests: [not_null]
+
+  - name: stg_tpch__line_items
+    description: "One row per order line. Grain of the core fact table."
+    columns:
+      - name: line_item_id
+        description: Surrogate key built from order_id + line_number.
+        data_tests: [unique, not_null]
+      - name: order_id
+        data_tests:
+          - relationships:
+              to: ref('stg_tpch__orders')
+              field: order_id
+      - name: quantity
+        data_tests:
+          - dbt_utils.accepted_range:    # a generic test from the dbt_utils package
+              min_value: 0
+              inclusive: false
+
+  - name: stg_tpch__parts
+    description: "One row per part (product)."
+    columns:
+      - name: part_id
+        data_tests: [unique, not_null]
+
+  - name: stg_tpch__suppliers
+    description: "One row per supplier."
+    columns:
+      - name: supplier_id
+        data_tests: [unique, not_null]
+      - name: nation_id
+        data_tests:
+          - relationships:
+              to: ref('stg_tpch__nations')
+              field: nation_id
+
+  - name: stg_tpch__nations
+    description: "One row per nation; rolls up to a region."
+    columns:
+      - name: nation_id
+        data_tests: [unique, not_null]
+      - name: region_id
+        data_tests:
+          - relationships:
+              to: ref('stg_tpch__regions')
+              field: region_id
+
+  - name: stg_tpch__regions
+    description: "One row per region (the top of the geography hierarchy)."
+    columns:
+      - name: region_id
+        data_tests: [unique, not_null]
+      - name: region_name
+        data_tests: [unique, not_null]

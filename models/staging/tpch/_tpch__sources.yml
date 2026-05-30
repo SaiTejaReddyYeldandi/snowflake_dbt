@@ -1,0 +1,19 @@
+version: 2
+
+sources:
+  - name: tpch
+    description: >
+      Snowflake's built-in TPC-H sample dataset (scale factor 1). TPC-H models a
+      wholesale parts supplier: customers place orders, each order has line items
+      that reference a part and the supplier who fulfilled it; customers and
+      suppliers belong to nations which roll up to regions.
+    database: snowflake_sample_data
+    schema: tpch_sf1
+    tables:
+      - name: customer
+      - name: orders
+      - name: lineitem
+      - name: part
+      - name: supplier
+      - name: nation
+      - name: region

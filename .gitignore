@@ -1,0 +1,21 @@
+# --- dbt ---
+target/
+dbt_packages/
+logs/
+.user.yml
+
+# --- secrets / local env (NEVER commit credentials) ---
+.env
+profiles.yml
+*.local.yml
+
+# --- python ---
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# --- editor / OS ---
+.vscode/
+.idea/
+.DS_Store

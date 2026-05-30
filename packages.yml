@@ -1,0 +1,6 @@
+# Third-party dbt packages. Run `dbt deps` to download them into dbt_packages/.
+# dbt_utils gives us battle-tested helpers: surrogate keys, date spines,
+# extra generic tests, cross-database SQL helpers, etc.
+packages:
+  - package: dbt-labs/dbt_utils
+    version: [">=1.1.0", "<2.0.0"]

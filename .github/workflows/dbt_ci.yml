@@ -1,0 +1,61 @@
+# ============================================================================
+# Continuous Integration for the dbt project.
+# On every push / PR to main, GitHub spins up a runner, installs dbt, and runs
+# the full build + tests against Snowflake. If anything fails to build or a test
+# fails, the check goes red. This is the "automation / automated pipelines"
+# story made concrete.
+#
+# SETUP: in your GitHub repo go to Settings -> Secrets and variables -> Actions
+# and add SNOWFLAKE_ACCOUNT, SNOWFLAKE_USER, SNOWFLAKE_PASSWORD.
+# ============================================================================
+name: dbt build
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  dbt-build:
+    runs-on: ubuntu-latest
+    env:
+      SNOWFLAKE_ACCOUNT:  ${{ secrets.SNOWFLAKE_ACCOUNT }}
+      SNOWFLAKE_USER:     ${{ secrets.SNOWFLAKE_USER }}
+      SNOWFLAKE_PASSWORD: ${{ secrets.SNOWFLAKE_PASSWORD }}
+      DBT_PROFILES_DIR:   ${{ github.workspace }}/ci
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dbt
+        run: pip install -r requirements.txt
+
+      - name: Write CI profiles.yml
+        run: |
+          mkdir -p ci
+          cat > ci/profiles.yml << 'YML'
+          supply_analytics:
+            target: prod
+            outputs:
+              prod:
+                type: snowflake
+                account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+                user: "{{ env_var('SNOWFLAKE_USER') }}"
+                password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
+                role: transformer
+                warehouse: transforming
+                database: analytics
+                schema: ci
+                threads: 4
+          YML
+
+      - name: dbt deps
+        run: dbt deps
+
+      - name: dbt build (run models + tests together)
+        run: dbt build --target prod
